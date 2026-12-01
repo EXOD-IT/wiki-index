@@ -6,6 +6,10 @@ Writes `INDEX.md` for an LLM wiki (Karpathy's pattern): one grep-able line per d
 - **Never stale:** the index is built from the docs themselves, and a pre-commit hook rebuilds it.
 - **Plug and play:** one file, Python 3.8+, no dependencies. Works on docs without frontmatter.
 
+## When it helps
+
+Frontmatter does most of the work. If every doc starts with a title, summary and keywords, an agent can `head` all files and find its way; in a test on 91 such docs, the index gave no gain. The index pays off with many or large docs, with docs without frontmatter, and for code. The `--check` that keeps it complete helps either way.
+
 ## Use it
 
 Tell your agent: *"Set up wiki-index from `<this repo>` for `docs/`."* It follows [AGENTS.md](AGENTS.md) and installs [SKILL.md](SKILL.md) so later sessions know how to use the index.
@@ -53,10 +57,10 @@ keywords: [backup, restore, pg_dump]
 
 ## Rules
 
-- **Markdown:** frontmatter `title`, `summary`, `tags`, `keywords`. Without it: the first `# H1` and the first paragraph.
+- **Markdown:** frontmatter `title`, `summary` (or `description`), `tags`, `keywords`. Without it: the first `# H1` and the first paragraph.
 - **Code:** the comment at the top of the file, or a `/** */` or `"""` doc comment above an `export`. Files without one are only counted.
-- Hidden and `.gitignore`d files are skipped. A hand-made `INDEX.md` is never overwritten.
-- **Hints** for doc folders. They never fail a run:
+- **Files:** only files git tracks or has staged, so drafts stay out. Names starting with `.` or `_` (like `_TEMPLATE.md`) are skipped. A hand-made `INDEX.md` is never overwritten.
+- **Hints** for doc folders, shown when the index changes. They never fail a run:
   - deeper than 3 levels
   - more than 8 docs
   - 3+ docs with the same name prefix
@@ -69,5 +73,12 @@ keywords: [backup, restore, pg_dump]
 Optional `wiki-index.json` in the indexed folder:
 
 ```json
-{ "ignore": ["assets/", "drafts/"], "code": [".py", ".ts"] }
+{
+  "out": "INDEX.md",
+  "ignore": ["assets/", "drafts/"],
+  "code": [".py", ".ts"],
+  "fields": { "title": "titel", "summary": "samenvatting" }
+}
 ```
+
+`fields` maps your own frontmatter keys. All keys are optional.
