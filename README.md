@@ -8,7 +8,7 @@ Writes `INDEX.md` for an LLM wiki (Karpathy's pattern): one grep-able line per d
 
 ## When it helps
 
-Frontmatter does most of the work. If every doc starts with a title, summary and keywords, an agent can `head` all files and find its way; in a test on 91 such docs, the index gave no gain. The index pays off with many or large docs, with docs without frontmatter, and for code. The `--check` that keeps it complete helps either way.
+Frontmatter does most of the work. If every doc starts with a title, summary and keywords, an agent can `head` all files and find its way; in a test on 91 such docs, the index gave no gain. The index pays off with many or large docs, with docs without frontmatter, with stale information (`status`), and for code. The `--check` that keeps it complete helps either way. Test results and setup advice: [LESSONS.md](LESSONS.md).
 
 ## Use it
 
@@ -31,8 +31,10 @@ python3 wiki_index.py --test
 ---
 title: Backups
 summary: How nightly database backups are made and restored.
-tags: [db, ops]
+tags: [billing, prod]
 keywords: [backup, restore, pg_dump]
+status: active
+updated: 2026-12-01
 ---
 ```
 
@@ -48,7 +50,7 @@ keywords: [backup, restore, pg_dump]
 ```markdown
 ## guides/
 
-- [Backups](guides/backup.md) — How nightly database backups are made and restored. · #db #ops · kw: backup, restore, pg_dump
+- [Backups](guides/backup.md) — How nightly database backups are made and restored. · #billing #prod · kw: backup, restore, pg_dump · active · 2026-12-01
 
 ## scripts/
 
@@ -57,8 +59,9 @@ keywords: [backup, restore, pg_dump]
 
 ## Rules
 
-- **Markdown:** frontmatter `title`, `summary` (or `description`), `tags`, `keywords`. Without it: the first `# H1` and the first paragraph.
-- **Code:** the comment at the top of the file, or a `/** */` or `"""` doc comment above an `export`. Files without one are only counted.
+- **Markdown:** frontmatter `title`, `summary` (or `description`), `tags`, `keywords`, `status`, `updated`. All optional. Without them: the first `# H1` and the first paragraph.
+- **Tags** say what a doc applies to (project, component, environment), so `grep '#billing'` narrows a search. `status` and `updated` let agents drop old info: `grep -vE 'outdated|archived'`. Writing rules for agents: [SKILL.md](SKILL.md).
+- **Code:** the comment at the top of the file, or a `/** */` or `"""` doc comment above an `export`. Files without one are listed by name only.
 - **Files:** only files git tracks or has staged, so drafts stay out. Names starting with `.` or `_` (like `_TEMPLATE.md`) are skipped. A hand-made `INDEX.md` is never overwritten.
 - **Hints** for doc folders, shown when the index changes. They never fail a run:
   - deeper than 3 levels
