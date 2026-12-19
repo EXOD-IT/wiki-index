@@ -121,4 +121,12 @@ Optional `wiki-index.json` in the indexed folder:
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) © [Exod](https://www.exod.nl)
+
+---
+
+<div align="center">
+
+Made by [Exod](https://www.exod.nl)
+
+</div>
