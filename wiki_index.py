@@ -240,7 +240,7 @@ def install(root):
     if re.search(r"^\s*(exit|exec)\b", old, re.M):
         print("wiki-index: warning: %s may exit before the added line, check it" % rel(hook))
     os.makedirs(os.path.dirname(hook), exist_ok=True)
-    with open(hook, "w", encoding="utf-8") as f:
+    with open(hook, "w", encoding="utf-8", newline="\n") as f:  # sh breaks on CRLF
         f.write(old.rstrip("\n") + "\n" + cmd)
     os.chmod(hook, 0o755)
     print("wiki-index: installed " + rel(hook))
@@ -270,7 +270,7 @@ def main(args):
         return print("wiki-index: ok (%d files)" % len(files))
     if old == index:
         return print("wiki-index: %s unchanged (%d files)" % (name, len(files)))
-    with open(out, "w", encoding="utf-8") as f:
+    with open(out, "w", encoding="utf-8", newline="\n") as f:
         f.write(index)
     print("wiki-index: wrote %s (%d files)" % (name, len(files)))
     for h in hints(files):
@@ -370,6 +370,8 @@ class Tests(unittest.TestCase):
             install(os.path.join(root, "docs"))
         hook = os.path.join(root, ".git/hooks/pre-commit")
         self.assertEqual(read(hook).count("if [ -f"), 1)
+        with open(hook, "rb") as f:
+            self.assertNotIn(b"\r", f.read())
         self.assertTrue(os.access(hook, os.X_OK))
 
 
