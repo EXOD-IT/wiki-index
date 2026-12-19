@@ -226,10 +226,18 @@ def git(cwd, *args):
     return run.stdout.strip()
 
 
+def relpath(path, start=os.curdir):
+    """os.path.relpath, or the path itself when it is on another drive (Windows)."""
+    try:
+        return os.path.relpath(path, start)
+    except ValueError:
+        return path
+
+
 def install(root):
     top = os.path.realpath(git(root, "rev-parse", "--show-toplevel"))
     hook = os.path.join(top, git(top, "rev-parse", "--git-path", "hooks/pre-commit"))
-    rel = lambda p: os.path.relpath(os.path.realpath(p), top).replace(os.sep, "/")
+    rel = lambda p: relpath(os.path.realpath(p), top).replace(os.sep, "/")
     script, docs = rel(__file__), rel(root)
     # skipped on branches without the script, so it never blocks their commits
     cmd = 'if [ -f "%s" ]; then python3 "%s" "%s" && git add "%s/%s" || exit 1; fi\n' % (
@@ -260,7 +268,7 @@ def main(args):
         return install(root)
     cfg, files, index = build(root)
     out = os.path.join(root, cfg["out"])
-    name, old = os.path.relpath(out), read(out)
+    name, old = relpath(out), read(out)
     if old is not None and not old.startswith(HEADER):  # also catches index.md on macOS
         sys.exit("wiki-index: %s was not made by wiki-index. Rename it, or set \"out\" in "
                  "wiki-index.json" % name)
