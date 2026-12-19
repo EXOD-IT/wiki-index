@@ -7,7 +7,7 @@ usage: wiki_index.py [dir] [--check | --install | --test]
   --install  add a git pre-commit hook that keeps INDEX.md fresh
   --test     run the tests
 """
-import contextlib, io, json, os, re, shutil, subprocess, sys, tempfile, unittest
+import contextlib, io, json, os, re, shutil, stat, subprocess, sys, tempfile, unittest
 
 DEFAULTS = {"out": "INDEX.md", "ignore": [], "fields": {},
             "code": [".py", ".ts", ".tsx", ".js", ".mjs", ".sh", ".go", ".rs", ".swift"]}
@@ -37,7 +37,7 @@ def list_files(root, cfg):
     Names starting with "." or "_" are skipped, like _TEMPLATE.md."""
     try:
         out = subprocess.run(["git", "-C", root, "ls-files", "-z", "--cached"],
-                             capture_output=True, text=True, check=True).stdout
+                             capture_output=True, encoding="utf-8", check=True).stdout
         rels = out.split("\0")
     except (OSError, subprocess.CalledProcessError):
         rels = [os.path.relpath(os.path.join(d, f), root).replace(os.sep, "/")
@@ -221,7 +221,8 @@ def build(root):
 # ---------------------------------------------------------------- cli
 
 def git(cwd, *args):
-    run = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=True)
+    run = subprocess.run(["git", *args], cwd=cwd, capture_output=True, encoding="utf-8",
+                         check=True)
     return run.stdout.strip()
 
 
@@ -278,10 +279,21 @@ def main(args):
 
 # ---------------------------------------------------------------- tests
 
+def rmtree(path):
+    """shutil.rmtree that also removes read-only files, like git objects on Windows."""
+    def retry(func, p, _):
+        os.chmod(p, stat.S_IWRITE)
+        func(p)
+    if sys.version_info >= (3, 12):
+        shutil.rmtree(path, onexc=retry)
+    else:
+        shutil.rmtree(path, onerror=retry)
+
+
 class Tests(unittest.TestCase):
     def tmp(self, files, git_init=False):
         root = os.path.realpath(tempfile.mkdtemp())
-        self.addCleanup(shutil.rmtree, root)
+        self.addCleanup(rmtree, root)
         for rel, text in files.items():
             os.makedirs(os.path.dirname(os.path.join(root, rel)), exist_ok=True)
             with open(os.path.join(root, rel), "w", encoding="utf-8") as f:
