@@ -16,7 +16,7 @@ What we learned from letting AI agents install and use wiki-index on two real re
 ## Do it right from the start
 
 1. **Frontmatter on every doc from day one**, including a written `summary`. The fallback (first paragraph) often picks a useless line.
-2. **Tags say what a doc applies to first:** the project, component or environment (`exod-server`, `home-lab`, `billing`), then the topic. A single grep on a tag then separates the scopes.
+2. **Tags say what a doc applies to first:** the project, component or environment (`prod-server`, `home-lab`, `billing`), then the topic. A single grep on a tag then separates the scopes.
 3. **Status:**
    - Use one of: `active | plan | parked | outdated | archived`.
    - `parked` = built but paused. Never built = `plan`.

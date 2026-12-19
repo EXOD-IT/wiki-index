@@ -1,26 +1,48 @@
+<div align="center">
+
 # wiki-index
 
-Writes `INDEX.md` for an LLM wiki (Karpathy's pattern): one grep-able line per doc or code file.
+**One grep-able line per doc, so AI agents find the right file in one search.**
 
-- **For agents:** one `grep` returns the right path and its summary. No need to list folders or open files to find a doc.
-- **Never stale:** the index is built from the docs themselves, and a pre-commit hook rebuilds it.
-- **Plug and play:** one file, Python 3.8+, no dependencies. Works on docs without frontmatter.
+[![test](https://github.com/OWNER/wiki-index/actions/workflows/test.yml/badge.svg)](https://github.com/OWNER/wiki-index/actions/workflows/test.yml)
+[![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-blue)](https://www.python.org/)
+[![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)](wiki_index.py)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
+
+</div>
+
+`wiki-index` writes an `INDEX.md` for an LLM wiki, the pattern from [Andrej Karpathy's LLM wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f): a folder of markdown that an agent like Claude Code or Codex writes and keeps up to date. Every doc or code file gets one line with its path, summary, tags, keywords and status.
+
+```console
+$ grep -i backup docs/INDEX.md
+- [Backups](guides/backup.md) — How nightly database backups are made and restored. · #billing #prod · kw: backup, restore, pg_dump · active · 2026-12-01
+```
+
+- 🔎 **For agents:** one `grep` returns the right path and its summary. No need to list folders or open files to find a doc.
+- 🔄 **Never stale:** the index is built from the docs themselves, and a pre-commit hook rebuilds it.
+- 🔌 **Plug and play:** one file, Python 3.8+, no dependencies. Works on docs without frontmatter.
 
 ## When it helps
 
-Frontmatter does most of the work. If every doc starts with a title, summary and keywords, an agent can `head` all files and find its way; in a test on 91 such docs, the index gave no gain. The index pays off with many or large docs, with docs without frontmatter, with stale information (`status`), and for code. The `--check` that keeps it complete helps either way. Test results and setup advice: [LESSONS.md](LESSONS.md).
+Frontmatter does most of the work. If every doc starts with a title, summary and keywords, an agent can `head` all files and find its way; in a test on 91 such docs, the index gave no gain. The index pays off with many or large docs, with docs without frontmatter, with stale information (`status`), and for code. The `--check` that keeps it complete helps either way.
 
-## Use it
+Test results and setup advice: [LESSONS.md](LESSONS.md).
 
-Tell your agent: *"Set up wiki-index from `<this repo>` for `docs/`."* It follows [AGENTS.md](AGENTS.md) and installs [SKILL.md](SKILL.md) so later sessions know how to use the index.
+## Quick start
 
-Or by hand:
+**With an agent.** Tell it:
+
+> Set up wiki-index from https://github.com/OWNER/wiki-index for `docs/`.
+
+It follows [AGENTS.md](AGENTS.md) and installs [SKILL.md](SKILL.md), so later sessions know how to search and write the docs.
+
+**By hand.** Copy [`wiki_index.py`](wiki_index.py) into your repo, for example to `scripts/`, then:
 
 ```bash
-python3 wiki_index.py docs            # write docs/INDEX.md
-python3 wiki_index.py docs --check    # exit 1 if INDEX.md is stale (CI)
-python3 wiki_index.py docs --install  # pre-commit hook that keeps it fresh
-python3 wiki_index.py --test
+python3 scripts/wiki_index.py docs            # write docs/INDEX.md
+python3 scripts/wiki_index.py docs --check    # exit 1 if INDEX.md is stale (CI)
+python3 scripts/wiki_index.py docs --install  # pre-commit hook that keeps it fresh
+python3 scripts/wiki_index.py --test          # run the built-in tests
 ```
 
 ## Example
@@ -57,6 +79,8 @@ updated: 2026-12-01
 - [backup.sh](scripts/backup.sh) — Nightly database backup, kept for 30 days.
 ```
 
+This repo indexes itself too: see [INDEX.md](INDEX.md).
+
 ## Rules
 
 - **Markdown:** frontmatter `title`, `summary` (or `description`), `tags`, `keywords`, `status`, `updated`. All optional. Without them: the first `# H1` and the first paragraph.
@@ -85,3 +109,16 @@ Optional `wiki-index.json` in the indexed folder:
 ```
 
 `fields` maps your own frontmatter keys. All keys are optional.
+
+## Files
+
+| File | For |
+|---|---|
+| [`wiki_index.py`](wiki_index.py) | The tool, including its tests |
+| [`AGENTS.md`](AGENTS.md) | Install steps an agent follows |
+| [`SKILL.md`](SKILL.md) | How agents search and write docs, installed into your project |
+| [`LESSONS.md`](LESSONS.md) | Test results and advice for a new repo |
+
+## License
+
+[MIT](LICENSE)

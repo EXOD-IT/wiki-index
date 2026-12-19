@@ -1,5 +1,7 @@
 # wiki-index: install in a project
 
+Steps for an agent that installs wiki-index in a project.
+
 1. If `docs/` already has an `INDEX.md` or its own index script, stop and ask the user. To run alongside it, set `"out"` in `docs/wiki-index.json`.
 2. Copy `wiki_index.py` to `scripts/`. With a submodule instead, use its path wherever this says `scripts/wiki_index.py`.
 3. If the docs already have frontmatter with other key names, map them in `docs/wiki-index.json`: `{"fields": {"title": "titel", "summary": "samenvatting"}}`.
