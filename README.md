@@ -4,7 +4,7 @@
 
 **One grep-able line per doc, so AI agents find the right file in one search.**
 
-[![test](https://github.com/OWNER/wiki-index/actions/workflows/test.yml/badge.svg)](https://github.com/OWNER/wiki-index/actions/workflows/test.yml)
+[![test](https://github.com/EXOD-IT/wiki-index/actions/workflows/test.yml/badge.svg)](https://github.com/EXOD-IT/wiki-index/actions/workflows/test.yml)
 [![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-blue)](https://www.python.org/)
 [![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)](wiki_index.py)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
@@ -32,7 +32,7 @@ Test results and setup advice: [LESSONS.md](LESSONS.md).
 
 **With an agent.** Tell it:
 
-> Set up wiki-index from https://github.com/OWNER/wiki-index for `docs/`.
+> Set up wiki-index from https://github.com/EXOD-IT/wiki-index for `docs/`.
 
 It follows [AGENTS.md](AGENTS.md) and installs [SKILL.md](SKILL.md), so later sessions know how to search and write the docs.
 
